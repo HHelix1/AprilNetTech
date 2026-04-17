@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактирование назначения</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/ui">Система обучения</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/ui/employees">Сотрудники</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/ui/programs">Программы</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/ui/training">Назначения</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <div class="container mt-4">
+        <div class="row mb-4">
+            <div class="col">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/ui">Главная</a></li>
+                        <li class="breadcrumb-item"><a href="/ui/training">Назначения</a></li>
+                        <li class="breadcrumb-item active">Редактирование</li>
+                    </ol>
+                </nav>
+                <h1>Редактирование назначения</h1>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Редактировать назначение</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="editTrainingForm">
+                            <div class="mb-3">
+                                <label class="form-label">Дата начала</label>
+                                <input type="date" name="start_date" class="form-control" value="{{ training.start_date }}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Дата окончания</label>
+                                <input type="date" name="end_date" class="form-control" value="{{ training.end_date }}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Статус</label>
+                                <select name="status" class="form-select">
+                                    <option value="planned" {% if training.status.value == 'planned' %}selected{% endif %}>Запланировано</option>
+                                    <option value="in_progress" {% if training.status.value == 'in_progress' %}selected{% endif %}>В процессе</option>
+                                    <option value="completed" {% if training.status.value == 'completed' %}selected{% endif %}>Завершено</option>
+                                    <option value="cancelled" {% if training.status.value == 'cancelled' %}selected{% endif %}>Отменено</option>
+                                </select>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <a href="/ui/training" class="btn btn-secondary">Отмена</a>
+                                <button type="button" class="btn btn-primary" onclick="saveTraining({{ training.id }})">Сохранить</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        async function saveTraining(id) {
+            const form = document.getElementById('editTrainingForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            const response = await fetch(`/training-assignments/${id}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+
+            if (response.ok) {
+                window.location.href = '/ui/training';
+            } else {
+                const error = await response.json();
+                alert('Ошибка: ' + JSON.stringify(error));
+            }
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+    
